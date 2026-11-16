@@ -13,7 +13,6 @@ import {
   ResponsiveContainer,
 } from "recharts"; 
 
-// 1. تعريف واجهات البيانات
 interface SubscriptionData {
   status: string;
   amount_paid: string;
@@ -27,7 +26,6 @@ interface NurseryData {
   is_active: boolean;
 }
 
-// 2. الواجهة الجديدة لحل مشكلة any في بيانات الرسم البياني
 interface ChartDataPoint {
   name: string;
   revenue: number;
@@ -49,7 +47,6 @@ export default function DashboardPage({
     recentNurseries: [] as NurseryData[],
   });
   
-  // 3. استخدام الواجهة ChartDataPoint بدلاً من any
   const [chartData, setChartData] = useState<ChartDataPoint[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -90,7 +87,6 @@ export default function DashboardPage({
           recentNurseries: nurseriesList.slice(0, 4), 
         });
 
-        // بيانات الرسم البياني 
         const data: ChartDataPoint[] = [
           { name: 'Jan', revenue: 4000, nurseries: 2 },
           { name: 'Feb', revenue: 3000, nurseries: 1 },
@@ -167,20 +163,20 @@ export default function DashboardPage({
       {/* 1. الترحيب الاحترافي (Hero Section) */}
       <div className="relative overflow-hidden bg-primary/90 p-8 rounded-2xl border border-primary/10 shadow-md">
         <div className="relative z-10">
-          <h1 className="text-3xl md:text-4xl font-extrabold text-white flex items-center gap-3">
+          <h1 className="text-2xl md:text-3xl lg:text-4xl font-extrabold text-white flex items-center gap-3">
             {locale === "ar" ? "نظام إدارة الحضانات الذكي" : "Smart Nursery Management System"}
           </h1>
-          <p className="text-white/90 mt-3 text-lg max-w-2xl text-start">
+          <p className="text-white/90 mt-3 text-base md:text-lg max-w-2xl text-start">
             {locale === "ar" 
               ? "مرحباً بك في لوحة تحكم الإدارة الشاملة. من هنا يمكنك مراقبة أداء النظام، إدارة الاشتراكات، والتحكم بصلاحيات الوصول لجميع الحضانات المشتركة." 
               : "Welcome to the Super Admin Dashboard. Monitor system performance, manage SaaS subscriptions, and control access levels across all registered nurseries."}
           </p>
           
           <div className="mt-6 flex flex-wrap gap-3">
-             <Link href={`/${locale}/dashboard/nurseries`} className="px-5 py-2.5 bg-background text-primary font-bold rounded-lg hover:bg-white/90 transition-colors shadow-sm">
+             <Link href={`/${locale}/dashboard/nurseries`} className="px-5 py-2.5 bg-background text-primary font-bold rounded-lg hover:bg-white/90 transition-colors shadow-sm text-sm md:text-base">
                 {locale === "ar" ? "استعراض الحضانات" : "Browse Nurseries"}
              </Link>
-             <Link href={`/${locale}/dashboard/subscription-plans`} className="px-5 py-2.5 bg-transparent border border-white/40 text-white font-medium rounded-lg hover:bg-white/10 transition-colors shadow-sm">
+             <Link href={`/${locale}/dashboard/subscription-plans`} className="px-5 py-2.5 bg-transparent border border-white/40 text-white font-medium rounded-lg hover:bg-white/10 transition-colors shadow-sm text-sm md:text-base">
                 {locale === "ar" ? "خطط الاشتراك (SaaS)" : "SaaS Plans"}
              </Link>
           </div>
@@ -188,7 +184,7 @@ export default function DashboardPage({
       </div>
 
       {/* 2. بطاقات الإحصائيات (KPI Cards) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {statCards.map((card, index) => (
           <Link 
             href={card.link} 
@@ -203,13 +199,13 @@ export default function DashboardPage({
                 {isLoading ? (
                   <div className="h-10 w-24 bg-secondary/20 rounded animate-pulse"></div>
                 ) : (
-                  <p className="text-3xl font-extrabold text-foreground group-hover:text-primary transition-colors">
+                  <p className="text-2xl md:text-3xl font-extrabold text-foreground group-hover:text-primary transition-colors">
                     {card.value}
                   </p>
                 )}
               </div>
               <div className={`p-3.5 rounded-xl ${card.bgColor} ${card.color} group-hover:scale-110 transition-transform duration-300`}>
-                <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg className="w-6 h-6 md:w-7 md:h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   {card.icon}
                 </svg>
               </div>
@@ -221,9 +217,10 @@ export default function DashboardPage({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         
         {/* 3. رسم بياني للإيرادات (Chart) باستخدام Recharts */}
-        <div className="lg:col-span-2 bg-background border border-border/50 rounded-2xl shadow-sm p-6 flex flex-col min-h-100">
+        {/* التعديل 1: إعطاء min-h-[400px] للـ div لضمان عدم اختفائه على الموبايل */}
+        <div className="lg:col-span-2 bg-background border border-border/50 rounded-2xl shadow-sm p-6 flex flex-col min-h-[400px]">
            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-lg font-bold text-primary">
+              <h2 className="text-base md:text-lg font-bold text-primary">
                  {locale === "ar" ? "نظرة عامة على الاشتراكات والإيرادات" : "Subscriptions & Revenue Overview"}
               </h2>
               <span className="text-xs font-medium bg-secondary/20 text-foreground/70 px-3 py-1 rounded-full">
@@ -231,35 +228,36 @@ export default function DashboardPage({
               </span>
            </div>
            
-           <div className="flex-1 w-full mt-4" dir="ltr">
+           {/* التعديل 2: تأمين مساحة فعلية للـ ResponsiveContainer بإعطائه minHeight و width 100% */}
+           <div className="flex-1 w-full mt-4 min-h-75" dir="ltr">
              {isLoading ? (
-               <div className="w-full h-full min-h-75 flex items-center justify-center">
+               <div className="w-full h-full flex items-center justify-center">
                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
                </div>
              ) : (
-               <ResponsiveContainer width="100%" height={300}>
+               <ResponsiveContainer width="100%" height="100%" minHeight={300}>
                  <AreaChart
                    data={chartData}
-                   margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
+                   margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
                  >
                    <defs>
                      <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                       <stop offset="5%" stopColor="#791a45" stopOpacity={0.8}/>
-                       <stop offset="95%" stopColor="#791a45" stopOpacity={0}/>
+                       <stop offset="5%" stopColor="#9c1c38" stopOpacity={0.8}/>
+                       <stop offset="95%" stopColor="#9c1c38" stopOpacity={0}/>
                      </linearGradient>
                    </defs>
                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#888', fontSize: 12}} dy={10} />
-                   <YAxis axisLine={false} tickLine={false} tick={{fill: '#888', fontSize: 12}} dx={-10} />
+                   <YAxis axisLine={false} tickLine={false} tick={{fill: '#888', fontSize: 12}} dx={10} />
                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eee" />
                    <Tooltip 
                      contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-                     itemStyle={{ color: '#791a45', fontWeight: 'bold' }}
+                     itemStyle={{ color: '#9c1c38', fontWeight: 'bold' }}
                    />
                    <Area 
                      type="monotone" 
                      dataKey="revenue" 
                      name={locale === "ar" ? "الإيرادات $" : "Revenue $"}
-                     stroke="#791a45" 
+                     stroke="#9c1c38" 
                      strokeWidth={3}
                      fillOpacity={1} 
                      fill="url(#colorRevenue)" 
@@ -271,14 +269,16 @@ export default function DashboardPage({
         </div>
 
         {/* 4. آخر الحضانات المسجلة (Recent Activity) */}
-        <div className="bg-background border border-border/50 rounded-2xl shadow-sm p-6 flex flex-col min-h-100">
+        {/* التعديل 3: إعطاء min-h-[400px] للبطاقة حتى لا تنهار المساحة على الموبايل */}
+        <div className="bg-background border border-border/50 rounded-2xl shadow-sm p-6 flex flex-col min-h-[400px]">
            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-lg font-bold text-primary">
+              <h2 className="text-base md:text-lg font-bold text-primary">
                  {locale === "ar" ? "أحدث الحضانات المشتركة" : "Recently Added Nurseries"}
               </h2>
            </div>
            
-           <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar">
+           {/* التعديل 4: إزالة overflow-y-auto إذا كان يسبب مشكلة، واستبداله بتصميم مرن */}
+           <div className="flex-1 w-full flex flex-col">
               {isLoading ? (
                  <div className="space-y-4">
                     {[1, 2, 3].map(i => (
@@ -309,7 +309,7 @@ export default function DashboardPage({
                     ))}
                  </div>
               ) : (
-                 <div className="flex flex-col items-center justify-center h-full text-foreground/40">
+                 <div className="flex flex-col items-center justify-center flex-1 h-full min-h-[200px] text-foreground/40">
                     <svg className="w-12 h-12 mb-2 opacity-20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                     </svg>
@@ -318,9 +318,11 @@ export default function DashboardPage({
               )}
            </div>
            
-           <Link href={`/${locale}/dashboard/nurseries`} className="mt-4 pt-4 border-t border-border/50 text-sm text-center text-primary font-semibold hover:underline">
-              {locale === "ar" ? "عرض جميع الحضانات" : "View All Nurseries"}
-           </Link>
+           <div className="mt-auto pt-4 border-t border-border/50 text-center">
+             <Link href={`/${locale}/dashboard/nurseries`} className="text-sm text-primary font-semibold hover:underline block w-full">
+                {locale === "ar" ? "عرض جميع الحضانات" : "View All Nurseries"}
+             </Link>
+           </div>
         </div>
         
       </div>
