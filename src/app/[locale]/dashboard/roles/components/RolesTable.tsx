@@ -60,13 +60,10 @@ export default function RolesTable({ locale }: { locale: string }) {
     setCurrentPage(1); // إعادة الترقيم للصفحة الأولى عند البحث
   };
 
-  // تصفية البيانات (Filtering) بناءً على نص البحث
+  // تصفية البيانات (Filtering) بناءً على نص البحث (تم إزالة الوصف من البحث)
   const filteredRoles = roles.filter((role) => {
     const searchLower = searchTerm.toLowerCase();
-    return (
-      role.name.toLowerCase().includes(searchLower) ||
-      (role.description && role.description.toLowerCase().includes(searchLower))
-    );
+    return role.name.toLowerCase().includes(searchLower);
   });
 
   // حساب بيانات الترقيم (Pagination)
@@ -76,7 +73,7 @@ export default function RolesTable({ locale }: { locale: string }) {
   const currentItems = filteredRoles.slice(startIndex, endIndex);
 
  if (isLoading) {
-    return <TableSkeleton columns={7} rows={6} />;
+    return <TableSkeleton columns={4} rows={6} />; // تم التعديل لـ 4 أعمدة
   }
 
 
@@ -87,8 +84,8 @@ export default function RolesTable({ locale }: { locale: string }) {
         <SearchInput
           placeholder={
             locale === "ar"
-              ? "ابحث باسم الدور أو الوصف..."
-              : "Search by role name or description..."
+              ? "ابحث باسم الدور..."
+              : "Search by role name..."
           }
           value={searchTerm}
           onChange={handleSearch}
@@ -102,7 +99,7 @@ export default function RolesTable({ locale }: { locale: string }) {
               <tr>
                 <th className="px-6 py-4 font-semibold text-start">ID</th>
                 <th className="px-6 py-4 font-semibold text-start">{locale === "ar" ? "اسم الدور" : "Role Name"}</th>
-                <th className="px-6 py-4 font-semibold text-start">{locale === "ar" ? "الوصف" : "Description"}</th>
+                {/* تم حذف عمود الوصف من هنا */}
                 <th className="px-6 py-4 font-semibold text-start">{locale === "ar" ? "الصلاحيات" : "Permissions"}</th>
                 <th className="px-6 py-4 font-semibold text-start">{locale === "ar" ? "الإجراءات" : "Actions"}</th>
               </tr>
@@ -110,7 +107,7 @@ export default function RolesTable({ locale }: { locale: string }) {
             <tbody className="divide-y divide-border">
               {currentItems.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-12 text-center">
+                  <td colSpan={4} className="px-6 py-12 text-center">
                     <div className="flex flex-col items-center justify-center text-foreground/50 space-y-2">
                       
                       <p className="text-lg font-medium">
@@ -123,18 +120,19 @@ export default function RolesTable({ locale }: { locale: string }) {
                 </tr>
               ) : (
                 currentItems.map((role) => (
-                  <tr key={role.id} className="hover:bg-secondary/5 transition-colors">
+                  <tr key={role.id} className="hover:bg-secondary/5 transition-colors align-top">
                     <td className="px-6 py-4 font-medium text-foreground">{role.id}</td>
-                    <td className="px-6 py-4 font-medium text-foreground">{role.name}</td>
-                    <td className="px-6 py-4 text-foreground/80 max-w-xs truncate" title={role.description}>{role.description || "-"}</td>
+                    <td className="px-6 py-4 font-medium text-foreground whitespace-nowrap">{role.name}</td>
+                    {/* تم حذف خلية الوصف من هنا */}
                     
+                    {/* عمود الصلاحيات المحدث */}
                     <td className="px-6 py-4">
-                      <div className="flex flex-wrap gap-1.5 max-w-xs">
+                      <div className="flex flex-wrap gap-2 min-w-87.5 max-w-3xl">
                         {role.permissions && role.permissions.length > 0 ? (
                           role.permissions.map((perm) => (
                             <span 
                               key={perm.id} 
-                              className="bg-primary/10 text-primary border border-primary/20 text-[11px] px-2 py-1 rounded-md"
+                              className="bg-primary/10 text-primary border border-primary/20 text-md font-medium px-2.5 py-1.5 rounded-md"
                               title={perm.description} 
                               dir="ltr"
                             >
@@ -142,14 +140,14 @@ export default function RolesTable({ locale }: { locale: string }) {
                             </span>
                           ))
                         ) : (
-                          <span className="text-foreground/50 text-xs bg-secondary/10 px-2 py-1 rounded-md">
+                          <span className="text-foreground/50 text-xs bg-secondary/10 px-2.5 py-1.5 rounded-md border border-border">
                             {locale === "ar" ? "لا يوجد صلاحيات" : "No permissions"}
                           </span>
                         )}
                       </div>
                     </td>
 
-                    <td className="px-6 py-4">
+                    <td className="px-6 py-4 whitespace-nowrap">
                       <RoleActions role={role} locale={locale} />
                     </td>
                   </tr>

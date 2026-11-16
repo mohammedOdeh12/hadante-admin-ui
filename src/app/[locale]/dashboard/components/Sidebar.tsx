@@ -1,14 +1,15 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import ConfirmAlert from "../components/ui/ConfirmAlert"; 
 
-export default function Sidebar({ locale }: { locale: string }) {
+// 1. غيرنا اسم المكون إلى SidebarContent
+function SidebarContent({ locale }: { locale: string }) {
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [isMobileOpen, setIsMobileOpen] = useState(false); // حالة الهاتف
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isLogoutAlertOpen, setIsLogoutAlertOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false); 
   
@@ -16,14 +17,11 @@ export default function Sidebar({ locale }: { locale: string }) {
   const router = useRouter(); 
   const isRtl = locale === "ar";
 
-  // الاستماع لحدث فتح القائمة من الهيدر
   useEffect(() => {
     const handleToggle = () => setIsMobileOpen(prev => !prev);
     window.addEventListener("toggleMobileSidebar", handleToggle);
     return () => window.removeEventListener("toggleMobileSidebar", handleToggle);
   }, []);
-
-  // تم حذف الـ useEffect الخاص بـ pathname لتجنب خطأ (cascading renders)
 
   const handleLogout = () => {
     setIsLoggingOut(true);
@@ -60,7 +58,6 @@ export default function Sidebar({ locale }: { locale: string }) {
 
   return (
     <>
-      {/* خلفية معتمة تظهر في الهاتف عند فتح القائمة */}
       {isMobileOpen && (
         <div 
           className="fixed inset-0 bg-black/30 backdrop-blur-sm z-40 lg:hidden transition-opacity"
@@ -74,7 +71,6 @@ export default function Sidebar({ locale }: { locale: string }) {
         ${isCollapsed ? "lg:w-20" : "lg:w-72"} w-72 
         ${isMobileOpen ? "translate-x-0" : isRtl ? "translate-x-full lg:translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
       >
-        {/* منطقة الشعار بدون الخط المزعج */}
         <div className="h-20 flex items-center justify-between px-6 pt-2">
           {!isCollapsed && (
             <Image src="/logo.avif" alt="Logo" width={140} height={40} className="object-contain" priority />
@@ -87,9 +83,8 @@ export default function Sidebar({ locale }: { locale: string }) {
           </button>
         </div>
         
-        {/* الخط المتدرج الأنيق بديل للـ Border */}
         <div className="px-6 mb-4">
-            <div className="h-px w-full bg-gradient-to-r from-transparent via-border to-transparent opacity-70"></div>
+            <div className="h-px w-full bg-linear-to-r from-transparent via-border to-transparent opacity-70"></div>
         </div>
 
         <nav className="flex-1 overflow-y-auto py-2 px-4 space-y-1.5 custom-scrollbar">
@@ -99,7 +94,7 @@ export default function Sidebar({ locale }: { locale: string }) {
               <Link
                 key={item.name}
                 href={item.href}
-                onClick={() => setIsMobileOpen(false)} // تم إضافة الإغلاق هنا عند الضغط على الرابط
+                onClick={() => setIsMobileOpen(false)}
                 className={`flex items-center rounded-xl transition-all duration-200 px-4 py-3.5 group ${
                   isActive
                     ? "bg-primary/10 text-primary font-bold shadow-sm"
@@ -112,7 +107,6 @@ export default function Sidebar({ locale }: { locale: string }) {
                 </div>
                 {!isCollapsed && <span className="ms-3.5">{item.name}</span>}
                 
-                {/* مؤشر جانبي ناعم للعنصر النشط */}
                 {isActive && !isCollapsed && (
                   <div className={`absolute ${isRtl ? 'right-0' : 'left-0'} w-1.5 h-8 bg-primary rounded-e-full`} />
                 )}
@@ -121,9 +115,8 @@ export default function Sidebar({ locale }: { locale: string }) {
           })}
         </nav>
 
-        {/* زر تسجيل الخروج بدون Border صلب */}
         <div className="p-4 mt-auto">
-          <div className="h-px w-full bg-gradient-to-r from-transparent via-border to-transparent opacity-50 mb-3"></div>
+          <div className="h-px w-full bg-linear-to-r from-transparent via-border to-transparent opacity-50 mb-3"></div>
           <button
             onClick={() => setIsLogoutAlertOpen(true)} 
             title={isCollapsed ? (locale === "ar" ? "تسجيل الخروج" : "Logout") : ""}
@@ -151,5 +144,14 @@ export default function Sidebar({ locale }: { locale: string }) {
         locale={locale}
       />
     </>
+  );
+}
+
+// 2. المكون الأساسي الذي يستخدم Suspense
+export default function Sidebar({ locale }: { locale: string }) {
+  return (
+    <Suspense fallback={<div className="w-20 lg:w-72 h-screen bg-background border-r border-border animate-pulse"></div>}>
+      <SidebarContent locale={locale} />
+    </Suspense>
   );
 }

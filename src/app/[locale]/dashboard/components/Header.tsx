@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState, useTransition, Suspense } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
-export default function Header({ locale }: { locale: string }) {
+// 1. تغيير اسم المكون الأساسي وإزالة export default منه
+function HeaderContent({ locale }: { locale: string }) {
   const [, setIsDarkMode] = useState(false);
   const [isPending, startTransition] = useTransition(); 
   const [userName, setUserName] = useState<string>("..."); 
@@ -41,10 +42,8 @@ export default function Header({ locale }: { locale: string }) {
 
   return (
     <header className="px-4 sm:px-6 pt-4 pb-2 z-30">
-      {/* تصميم الهيدر كـ بطاقة منفصلة (Card) بنفس شكل الصورة تماماً */}
       <div className="max-w-full mx-auto bg-background border border-border/60 rounded-lg shadow-sm px-6 h-16 flex items-center justify-between transition-all">
         <div className="flex items-center gap-3">
-          {/* زر القائمة للهواتف */}
           <button
             onClick={() => window.dispatchEvent(new Event("toggleMobileSidebar"))}
             className="lg:hidden p-2 -ms-2 rounded-xl text-foreground hover:bg-secondary/10 transition-colors"
@@ -55,7 +54,6 @@ export default function Header({ locale }: { locale: string }) {
           </button>
           
           <div className="text-lg font-bold text-primary flex items-center gap-2">
-            {/* أيقونة تعبيرية مصغرة اختيارية أو ترك النص */}
             {locale === "ar" ? "لوحة الإدارة" : "Admin Dashboard"}
           </div>
         </div>
@@ -87,5 +85,14 @@ export default function Header({ locale }: { locale: string }) {
         </div>
       </div>
     </header>
+  );
+}
+
+// 2. إنشاء المكون الأساسي الذي يغلف المحتوى بالـ Suspense
+export default function Header({ locale }: { locale: string }) {
+  return (
+    <Suspense fallback={<div className="h-16 w-full animate-pulse bg-secondary/10 rounded-lg m-4"></div>}>
+      <HeaderContent locale={locale} />
+    </Suspense>
   );
 }

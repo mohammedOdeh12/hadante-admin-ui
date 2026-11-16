@@ -5,6 +5,7 @@ import Image from "next/image";
 import Modal from "../../components/ui/Modal";
 import ConfirmAlert from "../../components/ui/ConfirmAlert";
 import CustomSelect from "../../components/ui/CustomSelect";
+import Link from "next/link";
 
 interface Subscription {
   status?: string;
@@ -209,9 +210,14 @@ export default function NurseryActions({ nursery, locale }: { nursery: Nursery; 
     <>
       <div className="flex items-center gap-3">
         {/* أزرار الإجراءات */}
-        <button className="text-cyan-500 hover:text-cyan-700 transition-all transform hover:scale-110" title={locale === "ar" ? "عرض" : "View"}>
+        {/* زر عرض التفاصيل (العين) */}
+        <Link 
+          href={`/${locale}/dashboard/nurseries/${nursery.id}`}
+          className="text-cyan-500 hover:text-cyan-700 transition-all transform hover:scale-110" 
+          title={locale === "ar" ? "عرض التفاصيل والموظفين" : "View Details & Staff"}
+        >
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
-        </button>
+        </Link>
         <button onClick={() => setIsEditOpen(true)} className="text-secondary hover:text-primary transition-all transform hover:scale-110" title={locale === "ar" ? "تعديل" : "Edit"}>
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
         </button>
