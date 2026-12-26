@@ -91,9 +91,9 @@ export default function AddNurseryButton({ locale }: { locale: string }) {
         email: formData.email,
         phone: formData.phone,
         address: formData.address,
-        main_color: formData.main_color,
+        main_color: formData.main_color.trim(),
         is_active: formData.is_active === "true",
-        logo_id: uploadedLogoId // إرسال הـ id الخاص بالصورة المرفوعة
+        logo_id: uploadedLogoId // إرسال الـ id الخاص بالصورة المرفوعة
       };
 
       const response = await fetch(`${apiUrl}/api/admin/nurseries`, {
@@ -227,6 +227,7 @@ export default function AddNurseryButton({ locale }: { locale: string }) {
                       unoptimized 
                     />
                     <button 
+                      type="button"
                       onClick={handleRemoveImage}
                       className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full p-0.5 transform scale-75 hover:scale-90 transition-transform"
                       title={locale === "ar" ? "إزالة" : "Remove"}
@@ -268,13 +269,34 @@ export default function AddNurseryButton({ locale }: { locale: string }) {
               <input type="tel" name="phone" value={formData.phone} onChange={handleChange} dir="ltr" className={`w-full px-4 py-2.5 rounded-lg border border-border focus:ring-2 focus:ring-primary/40 outline-none transition-all ${locale === "ar" ? "text-end" : "text-start"}`} placeholder={locale === "ar" ? "أدخل رقم الهاتف" : "Enter phone number"} />
             </div>
 
+            {/* حقل اختيار اللون الرئيسي */}
             <div>
               <label className="block text-sm font-medium text-foreground mb-1 text-start">
                 {locale === "ar" ? "اللون الرئيسي (Hex)" : "Main Color (Hex)"}
               </label>
-              <input type="text" name="main_color" value={formData.main_color} onChange={handleChange} dir="ltr" className={`w-full px-4 py-2.5 rounded-lg border border-border focus:ring-2 focus:ring-primary/40 outline-none transition-all ${locale === "ar" ? "text-end" : "text-start"}`} placeholder="#FF5733" />
+              <div className="flex items-center gap-3">
+                <input
+                  type="color"
+                  name="main_color"
+                  value={/^#[0-9a-fA-F]{6}$/.test(formData.main_color) ? formData.main_color : "#000000"}
+                  onChange={handleChange}
+                  aria-label={locale === "ar" ? "اختر اللون الرئيسي" : "Pick main color"}
+                  className="h-11 w-14 shrink-0 cursor-pointer rounded-lg border border-border bg-transparent p-1"
+                />
+                <input
+                  type="text"
+                  name="main_color"
+                  value={formData.main_color}
+                  onChange={handleChange}
+                  dir="ltr"
+                  placeholder="#FF5733"
+                  className={`min-w-0 flex-1 px-4 py-2.5 rounded-lg border border-border focus:ring-2 focus:ring-primary/40 outline-none transition-all ${locale === "ar" ? "text-end" : "text-start"}`}
+                />
+              </div>
               <p className="text-xs text-foreground/50 mt-1.5 text-start">
-                {locale === "ar" ? "تنسيق اللون السداسي (مثال: #FF5733)" : "Hex color format (e.g., #FF5733)"}
+                {locale === "ar"
+                  ? "تنسيق اللون السداسي (مثال: #FF5733)"
+                  : "Hex color format (e.g., #FF5733)"}
               </p>
             </div>
 

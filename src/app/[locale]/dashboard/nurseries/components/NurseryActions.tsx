@@ -150,7 +150,7 @@ export default function NurseryActions({ nursery, locale }: { nursery: Nursery; 
         email: formData.email,
         phone: formData.phone,
         address: formData.address,
-        main_color: formData.main_color,
+        main_color: formData.main_color.trim(),
         is_active: formData.is_active === "true",
         subscription_status: formData.subscription_status // إرسال الحالة للباك إند
       };
@@ -286,7 +286,7 @@ export default function NurseryActions({ nursery, locale }: { nursery: Nursery; 
                       )}
                       {selectedFile && <p className="text-xs font-medium text-primary truncate">{selectedFile.name}</p>}
                     </div>
-                    <button onClick={handleRemoveImage} className="shrink-0 p-1.5 text-red-500 hover:bg-red-50 rounded-md transition-colors" title={locale === "ar" ? "إزالة" : "Remove"}>
+                    <button type="button" onClick={handleRemoveImage} className="shrink-0 p-1.5 text-red-500 hover:bg-red-50 rounded-md transition-colors" title={locale === "ar" ? "إزالة" : "Remove"}>
                       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 18L18 6M6 6l12 12" /></svg>
                     </button>
                   </div>
@@ -307,6 +307,38 @@ export default function NurseryActions({ nursery, locale }: { nursery: Nursery; 
               <label className="block text-sm font-medium text-foreground mb-1 text-start">{locale === "ar" ? "رقم الهاتف *" : "Phone *"}</label>
               <input type="tel" name="phone" required value={formData.phone} onChange={handleChange} dir="ltr" className={`w-full px-4 py-2.5 rounded-lg border border-border focus:ring-2 focus:ring-primary/40 outline-none transition-all ${locale === "ar" ? "text-end" : "text-start"}`} />
             </div>
+
+            {/* حقل تعديل اللون الرئيسي */}
+            <div>
+              <label className="block text-sm font-medium text-foreground mb-1 text-start">
+                {locale === "ar" ? "اللون الرئيسي (Hex)" : "Main Color (Hex)"}
+              </label>
+              <div className="flex items-center gap-3">
+                <input
+                  type="color"
+                  name="main_color"
+                  value={/^#[0-9a-fA-F]{6}$/.test(formData.main_color) ? formData.main_color : "#000000"}
+                  onChange={handleChange}
+                  aria-label={locale === "ar" ? "اختر اللون الرئيسي" : "Pick main color"}
+                  className="h-11 w-14 shrink-0 cursor-pointer rounded-lg border border-border bg-transparent p-1"
+                />
+                <input
+                  type="text"
+                  name="main_color"
+                  value={formData.main_color}
+                  onChange={handleChange}
+                  dir="ltr"
+                  placeholder="#FF5733"
+                  className={`min-w-0 flex-1 px-4 py-2.5 rounded-lg border border-border focus:ring-2 focus:ring-primary/40 outline-none transition-all ${locale === "ar" ? "text-end" : "text-start"}`}
+                />
+              </div>
+              <p className="text-xs text-foreground/50 mt-1.5 text-start">
+                {locale === "ar"
+                  ? "تنسيق اللون السداسي (مثال: #FF5733)"
+                  : "Hex color format (e.g., #FF5733)"}
+              </p>
+            </div>
+
             <div>
               <label className="block text-sm font-medium text-foreground mb-1 text-start">{locale === "ar" ? "الحالة" : "Status"}</label>
               <CustomSelect name="is_active" value={formData.is_active} onChange={handleChange} options={[{ value: "true", label: locale === "ar" ? "نشط" : "Active" }, { value: "false", label: locale === "ar" ? "غير نشط" : "Inactive" }]} />
