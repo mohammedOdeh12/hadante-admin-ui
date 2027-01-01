@@ -32,7 +32,7 @@ export default function LoginForm({ translations, locale = "ar" }: LoginFormProp
     setIsLoading(true);
 
     try {
-      //تم تعديل الرابط ليطابق مسار Postman بالضبط
+      // تم تعديل الرابط ليطابق مسار Postman بالضبط
       const response = await fetch("https://epidural-anointer-shrunk.ngrok-free.dev/api/auth/admin/login", {
         method: "POST",
         headers: {
@@ -52,7 +52,6 @@ export default function LoginForm({ translations, locale = "ar" }: LoginFormProp
       localStorage.setItem("token", data.data.token);
 
       // 2. التعديل الجديد: حفظ اسم المستخدم في الـ localStorage ليعرضه الـ Header
-      // يتم البحث عن الاسم داخل استجابة الباك إند (admin أو user أو name مباشر)
       const currentName = data.data.admin?.name || data.data.user?.name || data.data.name || "Admin";
       localStorage.setItem("userName", currentName);
 
@@ -70,10 +69,10 @@ export default function LoginForm({ translations, locale = "ar" }: LoginFormProp
   };
 
   return (
-    <form className="space-y-6" onSubmit={handleSubmit}>
-      {/* رسالة الخطأ تظهر فقط عند فشل الدخول بتصميم بسيط لا يؤثر على الكلاسات الأساسية */}
+    <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
+      {/* رسالة الخطأ بتنسيق أنيق وبنفس اللون الأحمر */}
       {error && (
-        <div className="text-red-500 text-sm font-semibold text-start px-2">
+        <div className="text-red-500 text-sm font-medium text-start px-4 py-3 rounded-xl bg-red-500/5 border border-red-500/20">
           {error}
         </div>
       )}
@@ -82,15 +81,15 @@ export default function LoginForm({ translations, locale = "ar" }: LoginFormProp
       <div>
         <label
           htmlFor="email"
-          className="block text-sm font-medium text-foreground mb-2"
+          className="block text-sm font-semibold text-foreground/85 mb-2 tracking-tight"
         >
           {translations.email}
         </label>
-        <div className="relative">
-          {/* أيقونة الإيميل */}
-          <div className="absolute inset-y-0 inset-s-0 flex items-center ps-4 pointer-events-none">
+        <div className="relative group">
+          {/* أيقونة الإيميل تتفاعل مع التركيز */}
+          <div className="absolute inset-y-0 inset-s-0 flex items-center ps-4 pointer-events-none text-foreground/45 group-focus-within:text-primary transition-colors duration-200">
             <svg
-              className="w-5 h-5 text-foreground/50"
+              className="w-5 h-5"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -98,7 +97,7 @@ export default function LoginForm({ translations, locale = "ar" }: LoginFormProp
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                strokeWidth={2}
+                strokeWidth={1.8}
                 d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
               />
             </svg>
@@ -109,7 +108,7 @@ export default function LoginForm({ translations, locale = "ar" }: LoginFormProp
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            className="w-full ps-11 pe-4 py-3 rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all text-start"
+            className="w-full ps-11 pe-4 py-3.5 rounded-xl border border-border/90 bg-background/80 text-foreground placeholder:text-foreground/35 shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:border-primary/40 focus:bg-background focus:outline-none focus:ring-4 focus:ring-primary/15 focus:border-primary transition-all duration-200 text-start"
             placeholder={translations.email}
           />
         </div>
@@ -119,20 +118,19 @@ export default function LoginForm({ translations, locale = "ar" }: LoginFormProp
       <div>
         <label
           htmlFor="password"
-          className="block text-sm font-medium text-foreground mb-2"
+          className="block text-sm font-semibold text-foreground/85 mb-2 tracking-tight"
         >
           {translations.password}
         </label>
-        <div className="relative">
-          {/* زر أيقونة القفل (قابل للنقر ويغير شكله) */}
+        <div className="relative group">
+          {/* زر أيقونة القفل يتفاعل مع التركيز والنقر */}
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute inset-y-0 inset-s-0 flex items-center ps-4 cursor-pointer text-foreground/50 hover:text-primary transition-colors z-10"
+            className="absolute inset-y-0 inset-s-0 flex items-center ps-4 cursor-pointer text-foreground/45 hover:text-primary group-focus-within:text-primary/80 active:scale-95 transition-all duration-200 z-10 focus:outline-none"
             title={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
           >
             {showPassword ? (
-              // أيقونة القفل المفتوح
               <svg
                 className="w-5 h-5"
                 fill="none"
@@ -142,12 +140,11 @@ export default function LoginForm({ translations, locale = "ar" }: LoginFormProp
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  strokeWidth={2}
+                  strokeWidth={1.8}
                   d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"
                 />
               </svg>
             ) : (
-              // أيقونة القفل المغلق
               <svg
                 className="w-5 h-5"
                 fill="none"
@@ -157,7 +154,7 @@ export default function LoginForm({ translations, locale = "ar" }: LoginFormProp
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  strokeWidth={2}
+                  strokeWidth={1.8}
                   d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
                 />
               </svg>
@@ -170,7 +167,7 @@ export default function LoginForm({ translations, locale = "ar" }: LoginFormProp
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
-            className="w-full ps-11 pe-4 py-3 rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all text-start"
+            className="w-full ps-11 pe-4 py-3.5 rounded-xl border border-border/90 bg-background/80 text-foreground placeholder:text-foreground/35 shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:border-primary/40 focus:bg-background focus:outline-none focus:ring-4 focus:ring-primary/15 focus:border-primary transition-all duration-200 text-start"
             placeholder={translations.password}
           />
         </div>
@@ -180,7 +177,7 @@ export default function LoginForm({ translations, locale = "ar" }: LoginFormProp
       <button
         type="submit"
         disabled={isLoading}
-        className="w-full bg-primary hover:bg-secondary text-primary-foreground font-semibold py-3 px-4 rounded-lg transition-colors duration-300 shadow-md hover:shadow-lg disabled:opacity-70 disabled:cursor-not-allowed"
+        className="w-full mt-2 bg-primary hover:bg-secondary text-primary-foreground font-semibold py-3.5 px-4 rounded-xl transition-all duration-200 shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-secondary/25 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:active:scale-100"
       >
         {isLoading ? "..." : translations.login_btn}
       </button>
